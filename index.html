@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>doc2chatbot: ask your own files, and see where each answer came from</title>
+<meta name="description" content="A free Windows app that answers questions from your own documents, finds files by name or content, shows its sources and checks each answer against them.">
+<style>
+  :root {
+    --bg: #f5f6f4; --panel: #ffffff; --ink: #1b1f1d; --muted: #58615c; --line: #dde1dd;
+    --accent: #1f5f4a; --accent-ink: #ffffff; --soft: #e6eee9; --warn-bg: #fdf3e2; --warn-ink: #6b4a08;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131614; --panel: #1d211f; --ink: #e8ece9; --muted: #a5aea9; --line: #323834;
+      --accent: #5fc09c; --accent-ink: #0d1512; --soft: #24302a; --warn-bg: #2e2714; --warn-ink: #f0d79a; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 19px; letter-spacing: -0.01em; }
+  nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 15px; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover, nav a:focus-visible { color: var(--ink); text-decoration: underline; }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px; align-items: center; padding: 44px 0 64px; }
+  h1 { font-size: clamp(32px, 4.6vw, 50px); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 18px; text-wrap: balance; }
+  .lede { font-size: 19px; color: var(--muted); margin: 0 0 26px; max-width: 34em; }
+  .btn { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 650; text-decoration: none; padding: 14px 24px; border-radius: 10px; font-size: 17px; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .under { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+  .shot { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 44px -24px rgba(0,0,0,.35); font-size: 13.5px; line-height: 1.5; }
+  .shot .bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .shot .bar b { font-size: 14px; } .shot .bar span { color: var(--muted); font-size: 12px; flex: 1; }
+  .shot .body { padding: 14px; display: grid; gap: 10px; background: var(--bg); }
+  .q { justify-self: end; background: var(--soft); padding: 8px 12px; border-radius: 10px; max-width: 88%; }
+  .a { background: var(--panel); border: 1px solid var(--line); padding: 10px 12px; border-radius: 10px; }
+  .file { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .file div { flex: 1; min-width: 0; } .file strong { display: block; overflow-wrap: anywhere; } .file small { color: var(--muted); overflow-wrap: anywhere; }
+  .chip { border: 1px solid var(--line); border-radius: 7px; padding: 4px 9px; font-size: 12.5px; white-space: nowrap; }
+  .src { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; }
+  .caption { font-size: 13px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: clamp(24px, 3vw, 31px); line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 10px; text-wrap: balance; }
+  .intro { color: var(--muted); max-width: 44em; margin: 0 0 30px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 16px; }
+  .card code, li code, td code, p code { background: var(--soft); padding: 1px 6px; border-radius: 5px; font-size: .92em; }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; max-width: 46em; }
+  ol.steps li { counter-increment: s; position: relative; padding-left: 50px; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 0; top: 1px; width: 32px; height: 32px; border-radius: 16px; background: var(--soft); color: var(--ink); font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+  ol.steps strong { display: block; }
+  .note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 18px 22px; max-width: 46em; margin-top: 26px; }
+  .note h3 { margin: 0 0 6px; font-size: 17px; } .note p { margin: 0 0 8px; } .note p:last-child { margin: 0; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14.5px; display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: space-between; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 30px; padding: 24px 0 44px; } .grid, .two { grid-template-columns: 1fr; } section { padding: 42px 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="brand">doc2chatbot</div>
+  <nav aria-label="Sections">
+    <a href="#what">What it does</a>
+    <a href="#start">Get started</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#limits">Limits</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <h1>Ask your own files. See where every answer came from.</h1>
+    <p class="lede">doc2chatbot is a free Windows app. Point it at a folder, and it answers questions from your documents, finds files by name or content, and checks each answer against the sources it cites.</p>
+    <a class="btn" href="https://github.com/javvadivijayprasad/doc2chatbot/releases/latest">Download for Windows</a>
+    <p class="under">Version 0.6.5 · Windows 10 or 11, 64-bit · about 155 MB · free to use<br>You need your own OpenAI or Claude API key.</p>
+  </div>
+  <div>
+    <div class="shot" role="img" aria-label="Illustration of the doc2chatbot window: a file search for the latest Form 16, then a question answered with its source and a checked note.">
+      <div class="bar"><b>doc2chatbot</b><span>412 documents · indexed today</span><span class="chip" style="flex:none">Settings</span></div>
+      <div class="body" aria-hidden="true">
+        <div class="q">Find latest form 16 file</div>
+        <div class="a">Found 2 files matching "form 16". The newest is Form16_2025-26.pdf, last modified 12 Jun 2026.
+          <div class="file"><div><strong>Tax/Form16_2025-26.pdf</strong><small>C:\Users\you\Documents\Tax\Form16_2025-26.pdf · matched by name</small></div><span class="chip">Open</span><span class="chip">Show in folder</span></div>
+        </div>
+        <div class="q">How many days of leave can I carry over?</div>
+        <div class="a">Up to 5 unused days carry over, and they must be used by 31 March [1].
+          <div class="src">[1] HR/leave-policy.docx · Annual leave<br>Checked: every statement is supported by its sources.</div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">Illustration of the app window, with example files.</p>
+  </div>
+</div>
+
+<section id="what">
+  <h2>What it does</h2>
+  <p class="intro">A general chatbot knows the world but not your files. doc2chatbot is the reverse: it answers only from what is in your folder, and tells you when the answer is not there.</p>
+  <div class="grid">
+    <div class="card"><h3>Finds files</h3><p>Ask <code>find latest form 16 file</code> or <code>list all pdf files</code>. Results come newest first, with buttons to open the file or show it in its folder. This uses no AI and sends nothing anywhere.</p></div>
+    <div class="card"><h3>Answers from your documents</h3><p>Ask a question in plain words. The answer is written only from passages found in your files, and each source is listed underneath. Reads PDF, Word, Excel, Markdown, text, HTML and LaTeX.</p></div>
+    <div class="card"><h3>Checks its own answers</h3><p>A second pass compares every sentence with the source it cites and flags anything unsupported. A self-test measures how well search works on your own folder.</p></div>
+    <div class="card"><h3>Keeps the index on your PC</h3><p>The index is a single database in your Windows profile. It updates when files change, and a marker file leaves any subfolder out.</p></div>
+    <div class="card"><h3>Uses your own key</h3><p>Choose OpenAI or Claude and paste your key, which is stored encrypted. There is no doc2chatbot account, subscription or server.</p></div>
+    <div class="card"><h3>Optional live information</h3><p>Add a Finnhub key to ask for share prices, or list websites the app may read a page from. Both are off until you turn them on.</p></div>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Get started</h2>
+  <p class="intro">There is no installer yet. You unzip a folder and run the app from it.</p>
+  <ol class="steps">
+    <li><strong>Download and unzip.</strong> Get the zip from the download button, right-click it and choose Extract All.</li>
+    <li><strong>Run <code>doc2chatbot.exe</code>.</strong> Windows will show a warning the first time. See the note below.</li>
+    <li><strong>Choose a provider and paste your key.</strong> One OpenAI key covers everything. With Claude you also need a key for an embeddings service.</li>
+    <li><strong>Choose a folder and save.</strong> Start with a folder of documents, not a whole drive. Indexing begins, and the header shows its progress.</li>
+    <li><strong>Ask.</strong> You can ask while indexing runs; answers are marked as possibly incomplete until it finishes.</li>
+  </ol>
+  <div class="note">
+    <h3>About the "Windows protected your PC" warning</h3>
+    <p>The app is not yet code-signed, so Windows does not recognise its publisher and shows a SmartScreen warning. To run it, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+    <p>Only do this for a copy downloaded from the release page linked here. Each release lists a SHA-256 checksum, so you can confirm your download matches the published file.</p>
+  </div>
+</section>
+
+<section id="privacy">
+  <h2>Privacy, plainly</h2>
+  <p class="intro">Your files and the index stay on your computer. The author of the app receives nothing. The one place your content goes is the AI provider you choose.</p>
+  <div class="two">
+    <div class="card"><h3>Stays on your computer</h3>
+      <ul class="plain">
+        <li>Your files, untouched</li>
+        <li>The index, including the text extracted from your files</li>
+        <li>Your keys, encrypted by Windows for your account</li>
+        <li>File searches, which send nothing</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Sent to your AI provider</h3>
+      <ul class="plain">
+        <li>While indexing: the text of every readable file in the folder</li>
+        <li>For each answer: your question and the matching passages</li>
+        <li>What the provider keeps is set by its own terms</li>
+      </ul>
+    </div>
+  </div>
+  <p style="max-width:46em; margin: 24px 0 0">So choose the folder with care, especially for tax, identity or other people's documents. There are no analytics, no usage statistics and no update checks. The full statement is in <a href="https://github.com/javvadivijayprasad/doc2chatbot/blob/main/PRIVACY.md">PRIVACY.md</a>.</p>
+</section>
+
+<section id="limits">
+  <h2>What it does not do yet</h2>
+  <p class="intro">This is an early release by one developer. These are the limits to know before you rely on it.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th scope="col">Limit</th><th scope="col">What it means for you</th></tr></thead>
+    <tbody>
+      <tr><td>No measured accuracy yet</td><td>Answers are sourced and checked, but there is no published accuracy figure on real documents. Open the source for anything that matters.</td></tr>
+      <tr><td>Scanned PDFs</td><td>Pictures of pages have no text, so they are found by file name only. The same goes for password-protected PDFs.</td></tr>
+      <tr><td>Very large folders</td><td>Built for thousands of documents, not hundreds of thousands. Past a limit it falls back to keyword search and says so.</td></tr>
+      <tr><td>"Latest" means last modified</td><td>Files are ordered by their date on disk, not by a date written inside the document.</td></tr>
+      <tr><td>Windows only, no installer, not signed</td><td>Unzip and run. Windows shows a warning on first start.</td></tr>
+      <tr><td>Share prices</td><td>Information only, never investment advice. The free Finnhub plan covers US listings.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>doc2chatbot is free to use. Made by Vijay Javvadi.</span>
+  <span><a href="https://github.com/javvadivijayprasad/doc2chatbot/blob/main/LICENSE.txt">Licence</a> · <a href="https://github.com/javvadivijayprasad/doc2chatbot/issues">Report a problem</a> · <a href="https://github.com/javvadivijayprasad/doc2chatbot/blob/main/PRIVACY.md">Privacy</a></span>
+</footer>
+
+</div>
+</body>
+</html>

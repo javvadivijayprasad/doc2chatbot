@@ -1,0 +1,43 @@
+doc2chatbot for Windows: licence
+
+Copyright (c) 2026 Vijay Javvadi. All rights reserved.
+
+1. What you may do
+   You may install and use doc2chatbot free of charge, for personal or work use, on any
+   number of computers you own or control.
+
+2. What you may not do
+   You may not sell, rent or sublicense the app, or redistribute it from another site or
+   as part of another product, without written permission from the author. You may share
+   a link to the official download page. You may not modify the app, or decompile,
+   disassemble or otherwise reverse engineer it, except where the law gives you that
+   right despite this term.
+
+3. Ownership
+   The app is licensed, not sold. The author keeps all rights in it that this licence
+   does not grant. The source code is not part of this licence.
+
+4. Third-party software
+   The app includes open-source libraries and runs on Electron and Chromium. Those parts
+   are covered by their own licences, reproduced in THIRD-PARTY-NOTICES.txt,
+   LICENSE.electron.txt and LICENSES.chromium.html in the app folder. Nothing in this
+   licence limits the rights those licences give you in those parts.
+
+5. Your data and your API keys
+   The app works with your own AI provider account. Charges from that provider are yours.
+   PRIVACY.txt in the app folder describes what the app sends and where.
+
+6. No warranty
+   The app is provided "as is", without warranty of any kind, express or implied,
+   including fitness for a particular purpose. Answers it gives can be wrong. Check
+   anything that matters against the source documents.
+
+7. Limit of liability
+   To the extent the law allows, the author is not liable for any loss or damage arising
+   from the use of the app, or from being unable to use it.
+
+8. Ending
+   This licence ends if you break its terms. When it ends, stop using the app and delete
+   your copies.
+
+Contact: vijay@vijayjavvadiresearch.ai
