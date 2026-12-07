@@ -245,7 +245,7 @@
       .then(function (list) {
         var total = 0;
         (Array.isArray(list) ? list : []).forEach(function (rel) { (rel.assets || []).forEach(function (a) { if (/\.zip$/i.test(a.name)) total += a.download_count || 0; }); });
-        if (total >= SHOW_FROM) document.getElementById('downloads').textContent = ' · ' + total.toLocaleString('en-US') + ' downloads';
+        if (total >= SHOW_FROM) document.getElementById('downloads').textContent = ' · ' + total.toLocaleString('en-US') + (total === 1 ? ' download' : ' downloads');
       })
       .catch(function () {});
   })();
