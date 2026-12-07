@@ -70,6 +70,7 @@
   th { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
   tr:last-child td { border-bottom: 0; }
   footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14.5px; display: flex; gap: 10px 24px; flex-wrap: wrap; justify-content: space-between; }
+  @media (max-width: 600px) { table.cmp { min-width: 0; font-size: 14px; } table.cmp th, table.cmp td { padding: 10px 8px; } table.cmp th { font-size: 11.5px; letter-spacing: .02em; } }
   @media (max-width: 860px) { .hero { grid-template-columns: 1fr; gap: 30px; padding: 24px 0 44px; } .grid, .two { grid-template-columns: 1fr; } section { padding: 42px 0; } }
 </style>
 </head>
@@ -139,20 +140,28 @@
 
 <section id="compare">
   <h2>How it differs from Copilot</h2>
-  <p class="intro">Copilot on Windows can also read your files and answer questions about them. If it already does what you need, use it. doc2chatbot is for people who want to choose the AI, keep everything on their own PC, or see exactly where an answer came from.</p>
+  <p class="intro">Copilot on Windows can also read your files and answer questions about them, and for everyday use it is enough. doc2chatbot is for people who cannot send their files to a cloud service, or who need to see where an answer came from before they rely on it.</p>
   <div class="tablewrap">
-  <table>
+  <table class="cmp">
     <thead><tr><th scope="col"></th><th scope="col">Copilot on Windows</th><th scope="col">doc2chatbot</th></tr></thead>
     <tbody>
       <tr><td>Answers questions from your files</td><td>Yes</td><td>Yes</td></tr>
-      <tr><td>Which AI answers</td><td>Microsoft's</td><td>Your choice: OpenAI, Claude, or free open models with Ollama</td></tr>
-      <tr><td>Works with nothing leaving your PC</td><td>No, it is a cloud assistant</td><td>Yes, with Ollama</td></tr>
+      <tr><td>How it works with files</td><td>You find or attach a file, then ask about it</td><td>Indexes the whole folder once, then answers across all the files together</td></tr>
+      <tr><td>Where your text goes</td><td>To Microsoft's cloud when you add a file to the chat</td><td>Nowhere with Ollama. With an OpenAI or Claude key, to that provider</td></tr>
+      <tr><td>Which AI answers</td><td>Chosen for you automatically</td><td>You choose: OpenAI, Claude, or free open models with Ollama</td></tr>
       <tr><td>Search by meaning</td><td>On Copilot+ PCs</td><td>On any Windows 10 or 11 PC</td></tr>
       <tr><td>Price</td><td>Included with Windows</td><td>Free; a paid AI key is optional</td></tr>
     </tbody>
   </table>
   </div>
-  <p style="max-width:46em; margin: 24px 0 0">doc2chatbot also lists the source under every answer and checks the answer against it, works out spreadsheet totals itself, hides passwords and card numbers before any text is sent, and searches your Outlook or Gmail along with your files. Copilot details are from Microsoft's public help pages, December 2026, and may change.</p>
+  <p style="max-width:46em; margin: 24px 0 30px">doc2chatbot also lists the source under every answer and checks the answer against it, works out spreadsheet totals itself, hides passwords and card numbers before any text is sent, and searches your Outlook or Gmail along with your files.</p>
+  <div class="two">
+    <div class="card"><h3>Copilot picks the best model for me. Why choose?</h3><p>For most people, automatic is the better default. Choosing matters if you already pay for an OpenAI or Claude key, want one particular model, or want a model that runs on your own PC.</p></div>
+    <div class="card"><h3>I can turn off training. Is that not private enough?</h3><p>Turning off training means the provider will not learn from your text. The file is still uploaded and read on their servers. For personal files that is usually fine. For client documents, payroll, or a workplace that does not allow cloud AI, it is not the same as never sending the file. With Ollama, nothing is sent.</p></div>
+    <div class="card"><h3>Who is offline these days?</h3><p>Almost nobody, and that is not the point. The Ollama option is about where your documents go, not about your internet connection. They stay on your PC while you stay online.</p></div>
+    <div class="card"><h3>How much can each one handle?</h3><p>Microsoft does not publish a size or token limit for Copilot's file search, so there is no fair number to compare. doc2chatbot has been tested on a few thousand documents and about 100,000 passages, and each answer sends only the matching passages to the model, whatever the size of the folder.</p></div>
+  </div>
+  <p class="under" style="margin-top:20px">Copilot details are from Microsoft's public pages, December 2026, and may change.</p>
 </section>
 
 <section id="ai">
