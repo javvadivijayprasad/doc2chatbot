@@ -237,9 +237,9 @@
 <script>
   // How many times the zip has been downloaded, counted by GitHub across every release. The figure comes straight
   // from GitHub's public release list; nothing about the visitor is recorded by this page. If GitHub cannot be
-  // reached, or the count is still small, the line simply does not appear.
+  // reached, or nothing has been downloaded yet, the line simply does not appear.
   (function () {
-    var SHOW_FROM = 10;
+    var SHOW_FROM = 1;
     fetch('https://api.github.com/repos/javvadivijayprasad/doc2chatbot/releases?per_page=100')
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (list) {
